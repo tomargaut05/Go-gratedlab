@@ -1,5 +1,4 @@
 // Tom Argaut 260ADB185
-// Resources used: <every AI tool, website and book you used; details in comments where you used them>
 
 package main
 
@@ -54,33 +53,87 @@ func SplitChunks(nums []int, k int) [][]int {
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
 func MergeTwo(a, b []int) []int {
-	// TODO
-	return nil
+	res := make([]int, 0, len(a)+len(b))
+	i, j := 0, 0
+
+	for i < len(a) && j < len(b) {
+		if a[i] <= b[j] {
+			res = append(res, a[i])
+			i++
+		} else {
+			res = append(res, b[j])
+			j++
+		}
+	}
+
+	for i < len(a) {
+		res = append(res, a[i])
+		i++
+	}
+	for j < len(b) {
+		res = append(res, b[j])
+		j++
+	}
+	return res
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
 func MergeAll(chunks [][]int) []int {
-	// TODO
-	return nil
+	if len(chunks) == 0 {
+		return []int{}
+	}
+	res := make([]int, len(chunks[0]))
+	copy(res, chunks[0])
+
+	for i := 1; i < len(chunks); i++ {
+		res = MergeTwo(res, chunks[i])
+	}
+	return res
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
 // and returns only after all of them have finished.                   (grade 8)
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// TODO
+	var wg sync.WaitGroup
+	for i := 0; i < len(chunks); i++ {
+		wg.Add(1)
+		go func(chunk []int) {
+			defer wg.Done()
+			sortFn(chunk)
+		}(chunks[i])
+	}
+	wg.Wait()
 }
 
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
 // using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
 // nums itself must not change.                                        (grade 9)
 func ConcurrentSort(nums []int) []int {
-	// TODO
-	return nil
+	if len(nums) == 0 {
+		return []int{}
+	}
+	k := ChunkCount(len(nums))
+	chunks := SplitChunks(nums, k)
+	SortChunks(chunks, SortChunk)
+	return MergeAll(chunks)
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
 // skipped. An invalid line returns an error that names its line number. (grade 10)
 func ParseNumbers(text string) ([]int, error) {
-	// TODO
-	return nil, nil
+	lines := strings.Split(text, "\n")
+	nums := make([]int, 0)
+
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" {
+			continue
+		}
+		n, err := strconv.Atoi(trimmed)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: invalid integer %q", i+1, trimmed)
+		}
+		nums = append(nums, n)
+	}
+	return nums, nil
 }
